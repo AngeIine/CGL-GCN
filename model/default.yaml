@@ -1,0 +1,39 @@
+data:
+  feature_cols: ['target_distance', 'pdistance', 'pspeed', 'bspeed']
+  label_cols:
+    name: 'name'
+    position: 'position'
+    score: 'score'
+  max_sequence_length: 19
+
+model:
+  input_dim: 6 # (4 original features + 2 encoded features)
+  hidden_dim: 16
+  output_dim_score: 2
+  # Action category number (automatically determined based on the dataset)
+  output_dim_action: 'auto'
+  num_heads: 8
+  attention_out_features: 64
+
+causal_learning:
+  # Static and dynamic weight balance coefficient
+  alpha: 0.5
+  beta: 0.1
+  lambda_causal: 0.01
+  # Causal graph edge definition
+  edges:
+    - ['target_distance', 'pdistance']
+    - ['pdistance', 'pspeed']
+    - ['pspeed', 'bspeed']
+
+
+training:
+  num_epochs: 200
+  batch_size: 1
+  learning_rate: 0.0005
+  max_grad_norm: 1.0
+
+logging:
+  log_interval: 10
+  visualize_causal_graph: true
+  visualize_attention: false
